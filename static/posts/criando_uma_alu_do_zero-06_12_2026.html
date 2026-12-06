@@ -234,19 +234,19 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 <p>Na próxima seção dedicada à construção das portas básicas, veremos exatamente como combinar portas <code>NAND</code> para obter <strong>NOT</strong>, <strong>AND</strong>, <strong>OR</strong> e demais portas fundamentais.</p>
 <h1>Construindo todas as portas Básicas usando NAND</h1>
 <h2>NOT</h2>
-<p><strong>Nome do chip</strong>: NOT
-<strong>Entradas</strong>: in
-<strong>Saídas</strong>: out
-<strong>Função</strong>: Se in=0 então out=1, para todos os outros casos, out=0.</p>
+<p><strong>Nome do chip</strong>: NOT</p>
+<p><strong>Entradas</strong>: in</p>
+<p><strong>Saídas</strong>: out</p>
+<p><strong>Função</strong>: Se in=0 então out=1, para todos os outros casos, out=0.</p>
 <p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_2.png" alt="NAND_TO_NOT.png"/></p>
 <p>A porta <strong>NOT</strong> (ou inversor) é o primeiro chip que vamos construir a partir da <strong>NAND</strong>. Como a <code>NAND</code> tem duas entradas, mas o inversor precisa de apenas uma (<code>in</code>), basta <strong>ligar as duas entradas da porta <code>NAND</code> ao mesmo sinal <code>in</code></strong>. Pela álgebra booleana, isso corresponde a: $$\text{out} = \overline{\text{in} \cdot \text{in}} = \overline{\text{in}}$$ * Quando <code>in = 0</code>: <code>NAND(0, 0)</code> resulta em <code>1</code>, invertendo o sinal. 
 * Quando <code>in = 1</code>: <code>NAND(1, 1)</code> resulta em <code>0</code>, também invertendo o sinal. </p>
 <p>Com esse pequeno chip pronto e salvo no <strong>Digital Logic Sim</strong>, já temos a operação de negação disponível como bloco reutilizável para construir as próximas portas.</p>
 <h2>AND</h2>
-<p><strong>Nome do chip</strong>: AND 
-<strong>Entradas</strong>: a, b 
-<strong>Saídas</strong>: out 
-<strong>Função</strong>: Se a=b=1 então out=1, caso contrário, out=0.</p>
+<p><strong>Nome do chip</strong>: AND </p>
+<p><strong>Entradas</strong>: a, b </p>
+<p><strong>Saídas</strong>: out </p>
+<p><strong>Função</strong>: Se a=b=1 então out=1, caso contrário, out=0.</p>
 <p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_3.png" alt="nand_to_and.png"/></p>
 <p>A porta <strong>AND</strong> é construída encadeando duas portas <strong>NAND</strong> (ou uma <code>NAND</code> seguida de um inversor <code>NOT</code>, já que o <code>NOT</code> é apenas uma <code>NAND</code> com entradas unidas). A primeira <code>NAND</code> calcula o produto negado de <code>a</code> e <code>b</code>, e a segunda inverte esse resultado de volta para a forma normal.</p>
 <p>Pela álgebra booleana e pelas leis de De Morgan, temos:</p>
@@ -257,10 +257,10 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 </ul>
 <p>Com o <code>AND</code> salvo no <strong>Digital Logic Sim</strong>, já temos duas das operações mais clássicas da lógica digital prontas para reutilizar em blocos maiores.</p>
 <h2>OR</h2>
-<p><strong>Nome do chip</strong>: OR 
-<strong>Entradas</strong>: a, b 
-<strong>Saídas</strong>: out 
-<strong>Função</strong>: Se a=b=0 então out=0, caso contrário, out=1.</p>
+<p><strong>Nome do chip</strong>: OR </p>
+<p><strong>Entradas</strong>: a, b </p>
+<p><strong>Saídas</strong>: out </p>
+<p><strong>Função</strong>: Se a=b=0 então out=0, caso contrário, out=1.</p>
 <p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_4.png" alt="nand_to_or.png"/></p>
 <p>Para montar a porta <strong>OR</strong> usando apenas portas <strong>NAND</strong>, aplicamos a lógica por trás do <strong>teorema de De Morgan</strong>: negamos cada entrada separadamente (usando duas <code>NAND</code>s configuradas como inversores) e combinamos os resultados em uma terceira <code>NAND</code>.</p>
 <p>Na álgebra booleana:</p>
@@ -270,10 +270,10 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 <li>Quando <code>a = 1</code> ou <code>b = 1</code> (ou ambos): pelo menos uma entrada negada vira <code>0</code>, forçando a saída da <code>NAND</code> final a ser <code>1</code>.</li>
 </ul>
 <h2>XOR</h2>
-<p><strong>Nome do chip</strong>: XOR 
-<strong>Entradas</strong>: a, b 
-<strong>Saídas</strong>: out 
-<strong>Função</strong>: Se a≠b então out=1, caso contrário, out=0.</p>
+<p><strong>Nome do chip</strong>: XOR </p>
+<p><strong>Entradas</strong>: a, b </p>
+<p><strong>Saídas</strong>: out </p>
+<p><strong>Função</strong>: Se a≠b então out=1, caso contrário, out=0.</p>
 <p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_5.png" alt="nand_to_xor.png"/></p>
 <p>Em vez de montar o <strong>XOR</strong> diretamente com várias portas <code>NAND</code> soltas, podemos reaproveitar os chips que acabamos de construir: uma porta <strong>OR</strong>, uma <strong>NAND</strong> e uma <strong>AND</strong>. </p>
 <p>A ideia é bem intuitiva: queremos que a saída seja <code>1</code> quando <strong>pelo menos uma</strong> entrada for <code>1</code> (<code>OR</code>), <strong>mas não ambas ao mesmo tempo</strong> (<code>NAND</code>). </p>
@@ -283,10 +283,10 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 * <strong>Quando <code>a = 1</code> e <code>b = 1</code>:</strong> a porta <code>OR</code> resulta em <code>1</code>, mas a <code>NAND</code> bloqueia o sinal resultando em <code>0</code>. Como <code>1 AND 0 = 0</code>, a saída é <code>0</code>. </p>
 <p>O <code>XOR</code> é uma porta lógica importante porque aparece com frequência em circuitos aritméticos, como somadores binários e comparadores de igualdade, que vamos construir mais adiante.</p>
 <h1>Multiplexadores</h1>
-<p><strong>Nome do chip</strong>: MUX 
-<strong>Entradas</strong>: a, b, selector
-<strong>Saídas</strong>: out 
-<strong>Função</strong>: Se selector=0 então out=a caso contrario out=b</p>
+<p><strong>Nome do chip</strong>: MUX </p>
+<p><strong>Entradas</strong>: a, b, selector</p>
+<p><strong>Saídas</strong>: out </p>
+<p><strong>Função</strong>: Se selector=0 então out=a caso contrario out=b</p>
 <table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
   <thead>
     <tr>
@@ -338,10 +338,10 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 <h1>Somando usando portas lógicas</h1>
 <p>Os componentes principais para podermos somar números usando portas lógicas são o half adder e o full adder, vamos implementar os chips e ver como eles funcionam.</p>
 <h2>HALF-ADDER</h2>
-<p><strong>Nome do chip</strong>: HALF-ADDER 
-<strong>Entradas</strong>: a, b 
-<strong>Saidas</strong>: sum, carry 
-<strong>Função</strong>: sum = LSB de a + b; carry = MSB de a + b.</p>
+<p><strong>Nome do chip</strong>: HALF-ADDER </p>
+<p><strong>Entradas</strong>: a, b </p>
+<p><strong>Saidas</strong>: sum, carry </p>
+<p><strong>Função</strong>: sum = LSB de a + b; carry = MSB de a + b.</p>
 <table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
   <thead>
     <tr>
@@ -401,10 +401,10 @@ $$
 * <strong>Na coluna da esquerda (MSB):</strong> precisamos somar os dois bits dessa coluna ($1 + 0$) <strong>mais</strong> o <code>carry = 1</code> que veio da coluna anterior, ou seja, precisamos somar <strong>três bits</strong> ($1 + 0 + 1$), mas o <code>HALF-ADDER</code> só possui <strong>duas entradas</strong> (<code>a</code> e <code>b</code>), não tendo onde receber esse <em>carry</em>.</p>
 <p>Por isso precisamos de outro chip com um funcionamento parecido chamado de full adder.</p>
 <h2>FULL-ADDER</h2>
-<p><strong>Nome do chip</strong>: FULL-ADDER 
-<strong>Entradas</strong>: a, b, carry_in
-<strong>Saidas</strong>: sum, carry_out 
-<strong>Função</strong>: sum = LSB de a + b + carry_in; carry_out = MSB de a + b + c.</p>
+<p><strong>Nome do chip</strong>: FULL-ADDER</p>
+<p><strong>Entradas</strong>: a, b, carry_in</p>
+<p><strong>Saidas</strong>: sum, carry_out</p>
+<p><strong>Função</strong>: sum = LSB de a + b + carry_in; carry_out = MSB de a + b + c.</p>
 <table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
   <thead>
     <tr>
@@ -494,10 +494,10 @@ $$
 <p>Com o <code>FULL-ADDER</code> pronto, basta ligar o <code>carry_out</code> de saída de um chip na entrada <code>carry_in</code> do próximo para somar números de 4, 8, 16 ou quantos bits forem necessários.</p>
 <h1>Somando dois binários de 8 bits</h1>
 <p>Nosso objetivo agora é construir o seguinte chip:</p>
-<p><strong>Nome do chip</strong>: 8BIT-ADDER
-<strong>Entradas</strong>: a[8], b[8]
-<strong>Saidas</strong>: out[8]
-<strong>Função</strong>: out=a+b</p>
+<p><strong>Nome do chip</strong>: 8BIT-ADDER</p>
+<p><strong>Entradas</strong>: a[8], b[8]</p>
+<p><strong>Saidas</strong>: out[8]</p>
+<p><strong>Função</strong>: out=a+b</p>
 <h2>O que é um barramento?</h2>
 <p>Um <strong>barramento</strong> (<em>bus</em>) é um conjunto de linhas ou fios compartilhados que transportam dados, endereços ou sinais de controle juntos entre componentes de um circuito ou computador.</p>
 <p>No Digital Logic Sim o barramento é representado por essas linhas mais grossas. Podemos usar entradas e saídas especiais para trabalhar com eles. Além disso, o simulador nos prove algumas peças para separar os barramentos em linhas individuais, oque vamos precisar para fazer nosso somador.</p>
@@ -542,10 +542,10 @@ $$\text{Overflow} = C_{\text{in(MSB)}} \oplus C_{\text{out(MSB)}}$$
 </ul>
 <h1>ALU - Arithmetic Logic Unit</h1>
 <p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_12.png" alt="Diagrama sem nome.drawio 1.png"/></p>
-<p><strong>Nome do chip</strong>: ALU
-<strong>Entradas</strong>: x[8], y[8], zx, nx, zy, ny, f, no
-<strong>Saídas</strong>: out[8], zr, ng
-<strong>Função</strong>:
+<p><strong>Nome do chip</strong>: ALU</p>
+<p><strong>Entradas</strong>: x[8], y[8], zx, nx, zy, ny, f, no</p>
+<p><strong>Saídas</strong>: out[8], zr, ng</p>
+<p><strong>Função</strong>:</p>
 - <code>zx</code>: se <code>1</code>, zera a entrada <code>x</code> (<code>x = 0</code>)
 - <code>nx</code>: se <code>1</code>, nega bit a bit a entrada <code>x</code> (<code>x = !x</code>)
 - <code>zy</code>: se <code>1</code>, zera a entrada <code>y</code> (<code>y = 0</code>)
