@@ -239,8 +239,11 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 <p><strong>Saídas</strong>: out</p>
 <p><strong>Função</strong>: Se in=0 então out=1, para todos os outros casos, out=0.</p>
 <p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_2.png" alt="NAND_TO_NOT.png"/></p>
-<p>A porta <strong>NOT</strong> (ou inversor) é o primeiro chip que vamos construir a partir da <strong>NAND</strong>. Como a <code>NAND</code> tem duas entradas, mas o inversor precisa de apenas uma (<code>in</code>), basta <strong>ligar as duas entradas da porta <code>NAND</code> ao mesmo sinal <code>in</code></strong>. Pela álgebra booleana, isso corresponde a: $$\text{out} = \overline{\text{in} \cdot \text{in}} = \overline{\text{in}}$$ * Quando <code>in = 0</code>: <code>NAND(0, 0)</code> resulta em <code>1</code>, invertendo o sinal. 
-* Quando <code>in = 1</code>: <code>NAND(1, 1)</code> resulta em <code>0</code>, também invertendo o sinal. </p>
+<p>A porta <strong>NOT</strong> (ou inversor) é o primeiro chip que vamos construir a partir da <strong>NAND</strong>. Como a <code>NAND</code> tem duas entradas, mas o inversor precisa de apenas uma (<code>in</code>), basta <strong>ligar as duas entradas da porta <code>NAND</code> ao mesmo sinal <code>in</code></strong>. Pela álgebra booleana, isso corresponde a: $$\text{out} = \overline{\text{in} \cdot \text{in}} = \overline{\text{in}}$$ 
+<ul>
+<li></li>Quando <code>in = 0</code>: <code>NAND(0, 0)</code> resulta em <code>1</code>, invertendo o sinal. 
+<li>Quando <code>in = 1</code>: <code>NAND(1, 1)</code> resulta em <code>0</code>, também invertendo o sinal. </p>
+</ul>
 <p>Com esse pequeno chip pronto e salvo no <strong>Digital Logic Sim</strong>, já temos a operação de negação disponível como bloco reutilizável para construir as próximas portas.</p>
 <h2>AND</h2>
 <p><strong>Nome do chip</strong>: AND </p>
@@ -278,9 +281,11 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 <p>Em vez de montar o <strong>XOR</strong> diretamente com várias portas <code>NAND</code> soltas, podemos reaproveitar os chips que acabamos de construir: uma porta <strong>OR</strong>, uma <strong>NAND</strong> e uma <strong>AND</strong>. </p>
 <p>A ideia é bem intuitiva: queremos que a saída seja <code>1</code> quando <strong>pelo menos uma</strong> entrada for <code>1</code> (<code>OR</code>), <strong>mas não ambas ao mesmo tempo</strong> (<code>NAND</code>). </p>
 <p>Combinando essas portas temos que:
-* <strong>Quando <code>a = 0</code> e <code>b = 0</code>:</strong> a porta <code>OR</code> resulta em <code>0</code> e a <code>NAND</code> em <code>1</code>. Como <code>0 AND 1 = 0</code>, a saída é <code>0</code>. 
-* <strong>Quando <code>a ≠ b</code> (<code>01</code> ou <code>10</code>):</strong> a porta <code>OR</code> resulta em <code>1</code> e a <code>NAND</code> também resulta em <code>1</code>. Como <code>1 AND 1 = 1</code>, a saída é <code>1</code>. 
-* <strong>Quando <code>a = 1</code> e <code>b = 1</code>:</strong> a porta <code>OR</code> resulta em <code>1</code>, mas a <code>NAND</code> bloqueia o sinal resultando em <code>0</code>. Como <code>1 AND 0 = 0</code>, a saída é <code>0</code>. </p>
+<ul>
+<li>strong>Quando <code>a = 0</code> e <code>b = 0</code>:</strong> a porta <code>OR</code> resulta em <code>0</code> e a <code>NAND</code> em <code>1</code>. Como <code>0 AND 1 = 0</code>, a saída é <code>0</code>. </li>
+<li><strong>Quando <code>a ≠ b</code> (<code>01</code> ou <code>10</code>):</strong> a porta <code>OR</code> resulta em <code>1</code> e a <code>NAND</code> também resulta em <code>1</code>. Como <code>1 AND 1 = 1</code>, a saída é <code>1</code>.</li> 
+<li><strong>Quando <code>a = 1</code> e <code>b = 1</code>:</strong> a porta <code>OR</code> resulta em <code>1</code>, mas a <code>NAND</code> bloqueia o sinal resultando em <code>0</code>. Como <code>1 AND 0 = 0</code>, a saída é <code>0</code>.</li>
+</ul>
 <p>O <code>XOR</code> é uma porta lógica importante porque aparece com frequência em circuitos aritméticos, como somadores binários e comparadores de igualdade, que vamos construir mais adiante.</p>
 <h1>Multiplexadores</h1>
 <p><strong>Nome do chip</strong>: MUX </p>
