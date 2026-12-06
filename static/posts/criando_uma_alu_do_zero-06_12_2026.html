@@ -387,7 +387,16 @@ $$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1
 </ul>
 <p>Em outras palavras, o <code>HALF-ADDER</code> divide a soma de <code>a</code> e <code>b</code> em duas partes: a parcela de menor peso vai para <code>sum</code> (calculada com <code>XOR</code>) e a parcela de maior peso/"vai-um" vai para <code>carry</code> (calculada com <code>AND</code>).</p>
 <p>Perceba que o nome desse chip descreve um problema que ele possui, ele faz corretamente a soma de dois bits, porem, esse chip não tem a possibilidade de se encadeado para fazer a soma de números com mais de 1 bit, pois ele não considera o carry de uma conta anterior.</p>
-<p>Veja o que acontece ao tentarmos somar dois números de 2 bits, como $11_2 + 01_2$ ($3 + 1 = 4$): $$ \begin{array}{r@{}c@{}c} &amp; {\scriptstyle 1} &amp; \ &amp; 1 &amp; 1 \ + &amp; 0 &amp; 1 \ \hline &amp; ? &amp; 0 \end{array} $$
+<p>Veja o que acontece ao tentarmos somar dois números de 2 bits, como $11_2 + 01_2$ ($3 + 1 = 4$):</p>
+$$
+\begin{array}{r@{}c@{}c}
+  & {\scriptstyle 1} & \\
+  & 1 & 1 \\
++ & 0 & 1 \\
+\hline
+  & ? & 0
+\end{array}
+$$
 * <strong>Na coluna da direita (LSB):</strong> somamos $1 + 1$. O <code>HALF-ADDER</code> calcula <code>sum = 0</code> e <code>carry = 1</code>. Até aqui, tudo certo. 
 * <strong>Na coluna da esquerda (MSB):</strong> precisamos somar os dois bits dessa coluna ($1 + 0$) <strong>mais</strong> o <code>carry = 1</code> que veio da coluna anterior, ou seja, precisamos somar <strong>três bits</strong> ($1 + 0 + 1$), mas o <code>HALF-ADDER</code> só possui <strong>duas entradas</strong> (<code>a</code> e <code>b</code>), não tendo onde receber esse <em>carry</em>.</p>
 <p>Por isso precisamos de outro chip com um funcionamento parecido chamado de full adder.</p>
