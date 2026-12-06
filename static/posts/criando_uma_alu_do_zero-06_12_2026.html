@@ -402,8 +402,10 @@ $$
   & ? & 0
 \end{array}
 $$
-* <strong>Na coluna da direita (LSB):</strong> somamos $1 + 1$. O <code>HALF-ADDER</code> calcula <code>sum = 0</code> e <code>carry = 1</code>. Até aqui, tudo certo. 
-* <strong>Na coluna da esquerda (MSB):</strong> precisamos somar os dois bits dessa coluna ($1 + 0$) <strong>mais</strong> o <code>carry = 1</code> que veio da coluna anterior, ou seja, precisamos somar <strong>três bits</strong> ($1 + 0 + 1$), mas o <code>HALF-ADDER</code> só possui <strong>duas entradas</strong> (<code>a</code> e <code>b</code>), não tendo onde receber esse <em>carry</em>.</p>
+<ul>
+<li><strong>Na coluna da direita (LSB):</strong> somamos $1 + 1$. O <code>HALF-ADDER</code> calcula <code>sum = 0</code> e <code>carry = 1</code>. Até aqui, tudo certo. </li>
+<li><strong>Na coluna da esquerda (MSB):</strong> precisamos somar os dois bits dessa coluna ($1 + 0$) <strong>mais</strong> o <code>carry = 1</code> que veio da coluna anterior, ou seja, precisamos somar <strong>três bits</strong> ($1 + 0 + 1$), mas o <code>HALF-ADDER</code> só possui <strong>duas entradas</strong> (<code>a</code> e <code>b</code>), não tendo onde receber esse <em>carry</em>.</li>
+</ul>
 <p>Por isso precisamos de outro chip com um funcionamento parecido chamado de full adder.</p>
 <h2>FULL-ADDER</h2>
 <p><strong>Nome do chip</strong>: FULL-ADDER</p>
