@@ -1,6 +1,28 @@
 {
     "posts": [
         {
+            "icon_location": "https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero-06_12_2026.html_icon.png",
+            "file_location": "https://kallel181.github.io/Blog/static/posts/criando_uma_alu_do_zero-06_12_2026.html",
+            "resume": "Nesse post, revisamos os fundamentos de lógica digital e arquitetura de computadores para construir circuitos do zero a partir da porta NAND no Digital Logic Sim. Partimos da álgebra booleana, circuitos integrados clássicos, sistema binário e complemento de dois (com detecção de overflow), avançando na construção de NOT, AND, OR, XOR, MUX, half-adder, full-adder e um somador de 8 bits. Por fim, montamos e testamos uma ALU de 8 bits com flags de controle (zx, nx, zy, ny, f, no) e de status (zr, ng), discutindo ressalvas sobre o uso dessas flags em operações não aritméticas.",
+            "name": "Criando uma ALU do Zero",
+            "date": "06/12/2026",
+            "tags": [
+                "arquitetura-de-computadores",
+                "logica-digital",
+                "algebra-booleana",
+                "portas-logicas",
+                "nand",
+                "digital-logic-sim",
+                "sistema-binario",
+                "complemento-de-dois",
+                "somadores",
+                "alu",
+                "unidade-logica-e-aritmetica",
+                "hardware",
+                "sistemas-digitais"
+            ]
+        },
+        {
             "icon_location": "https://kallel181.github.io/Blog/static/images/interpretabilidade_de_mtricas_de_redes_complexas_em_grafos_de_dependncia_de_microservios-18_10_2026.html_icon.png",
             "file_location": "https://kallel181.github.io/Blog/static/posts/interpretabilidade_de_mtricas_de_redes_complexas_em_grafos_de_dependncia_de_microservios-18_10_2026.html",
             "resume": "Nesse post, apresentamos uma abordagem prática e analítica baseada na Teoria dos Grafos e na biblioteca NetworkX em Python para solucionar desafios estratégicos de arquitetura de sistemas distribuídos, alocação de cargas de trabalho (service placement) e resiliência no contínuo Cloud-Edge. A partir da análise de conjuntos de dados reais (email-Eu-core, Aarnet e Belnet), exploramos como métricas topológicas — como Centralidade de Intermediação, Perda de Acessibilidade, Pontos de Articulação, detecção de comunidades por Louvain e decomposição por k-core — fornecem diretrizes matemáticas diretas para mitigar pontos únicos de falha (SPOFs), prevenir gargalos de comunicação e estruturar o posicionamento ideal de microsserviços entre dispositivos de borda e a nuvem centralizada.",

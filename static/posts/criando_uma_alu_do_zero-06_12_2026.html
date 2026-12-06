@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Criando uma ALU do Zero</title>
+  <link rel="stylesheet" href="https://kallel181.github.io/Blog/static/css/styles.css"/>
+  <link rel="stylesheet" href="https://kallel181.github.io/Blog/static/js/hljs/styles/github-dark.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Import do script externo do sumário -->
+  <script src="https://kallel181.github.io/Blog/static/js/toc.js" defer></script>
+</head>
+<body>
+  <div class="container post-layout">
+    
+    <aside class="toc-sidebar">
+      <div class="toc-container">
+        <h3>Neste artigo</h3>
+        <nav id="toc"></nav>
+      </div>
+    </aside>
+
+    <main class="post-content">
+      <header class="post-header">
+        <a href="https://kallel181.github.io/Blog/" style="color: #ff8c42; text-align: left; display: block; text-decoration: none;">← Início</a>
+        <h1>Criando uma ALU do Zero</h1>
+        <div class="post-meta">
+          <span class="date">06/12/2026</span> —
+          <span class="tags"><span class="tag">arquitetura-de-computadores</span><span class="tag">logica-digital</span><span class="tag">algebra-booleana</span><span class="tag">portas-logicas</span><span class="tag">nand</span><span class="tag">digital-logic-sim</span><span class="tag">sistema-binario</span><span class="tag">complemento-de-dois</span><span class="tag">somadores</span><span class="tag">alu</span><span class="tag">unidade-logica-e-aritmetica</span><span class="tag">hardware</span><span class="tag">sistemas-digitais</span></span>
+        </div>
+        <img class="post-banner" src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_banner.png" alt="Banner do post"/>
+      </header>
+      <article class="post-body">
+        <p>"Aquilo que não sei criar, eu não entendo" - Richard Feynman</p>
+<h1>Fundamentos</h1>
+<p>Antes de criarmos um computador do zero, precisamos primeiro revisar alguns conceitos fundamentais. </p>
+<h2>Portas lógicas e algebra booleana</h2>
+<p>Em um computador digital, toda informação é reduzida a dois estados discretos, geralmente representados como <strong>0</strong> e <strong>1</strong> (ou <em>falso</em> e <em>verdadeiro</em>, <em>nível baixo</em> e <em>nível alto</em> de tensão elétrica). Trabalhar com apenas dois valores pode parecer limitador, mas foi exatamente essa simplicidade que permitiu unir matemática formal e circuitos eletrônicos confiáveis.</p>
+<p>A <strong>álgebra booleana</strong>, formalizada por George Boole no século XIX, fornece as regras matemáticas para manipular esses valores binários. Em vez de números que podem crescer indefinidamente, operamos sobre variáveis booleanas com operações lógicas básicas:</p>
+<ul>
+<li><strong>Conjunção (<code>AND</code> / <code>·</code>):</strong> resulta em <code>1</code> apenas quando <strong>todas</strong> as entradas forem <code>1</code>.    </li>
+<li><strong>Disjunção (<code>OR</code> / <code>+</code>):</strong> resulta em <code>1</code> quando <strong>pelo menos uma</strong> entrada for <code>1</code>.    </li>
+<li><strong>Negação (<code>NOT</code> / <code>¯</code>):</strong> inverte o valor da entrada (<code>0</code> vira <code>1</code> e <code>1</code> vira <code>0</code>).    </li>
+</ul>
+<p>Na prática do hardware, essas operações são implementadas fisicamente por <strong>portas lógicas</strong>, pequenos circuitos construídos com transistores. Ao combinar portas básicas, obtemos comportamentos mais especializados, como <strong>NAND</strong>, <strong>NOR</strong>, <strong>XOR</strong> (ou exclusivo) e <strong>XNOR</strong>.</p>
+<h3>Tabela-verdade das principais operações</h3>
+<p>Para descrever o comportamento exato de qualquer porta ou expressão booleana sem ambiguidade, usamos <strong>tabelas-verdade</strong>, que listam todas as combinações possíveis de entradas e suas respectivas saídas:</p>
+<table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="padding: 6px 12px;">A</th>
+      <th style="padding: 6px 12px;">B</th>
+      <th style="padding: 6px 12px;">NOT A</th>
+      <th style="padding: 6px 12px;">A AND B</th>
+      <th style="padding: 6px 12px;">A OR B</th>
+      <th style="padding: 6px 12px;">A XOR B</th>
+      <th style="padding: 6px 12px;">A NAND B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">1</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">1</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">1</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">1</td>
+      <td style="padding: 6px 12px;">0</td>
+      <td style="padding: 6px 12px;">0</td>
+    </tr>
+  </tbody>
+</table>
+<h3>Por que isso importa para construir um computador?</h3>
+<p>A grande vantagem de representar circuitos com álgebra booleana é que podemos <strong>simplificar e transformar</strong> expressões antes de construir o hardware. Identidades como as <strong>leis de De Morgan</strong> permitem reescrever combinações de portas para usar menos componentes, reduzir atrasos de propagação e economizar área e energia no silício.</p>
+<p>Além disso, portas como <strong>NAND</strong> e <strong>NOR</strong> são <strong>funcionalmente completas</strong>: qualquer função booleana e, portanto, qualquer circuito lógico, somador, registrador ou unidade de controle, pode ser construída usando apenas um desses tipos de porta.</p>
+<h3>Portas lógicas no mundo real</h3>
+<p>Na álgebra booleana e nos diagramas, uma porta lógica parece uma caixa limpa e idealizada. Na prática, porém, ela vem encapsulada em um <strong>circuito integrado (CI)</strong> — como os clássicos chips da família <strong>74xx / 74HCxx</strong> (TTL e CMOS de alta velocidade) — com pinos físicos, alimentação elétrica e limitações reais de tempo e tensão.</p>
+<h4>Como um CI é organizado por dentro</h4>
+<p>Um chip DIP (<em>Dual In-line Package</em>) comum de 14 pinos geralmente não contém apenas uma porta, mas <strong>várias portas independentes</strong> no mesmo encapsulamento. Por exemplo, um CI quádruplo de portas <code>AND</code> de 2 entradas reúne quatro portas em um único pacote, compartilhando dois pinos essenciais:</p>
+<ul>
+<li><strong><code>VCC</code>:</strong> alimentação positiva (tipicamente <code>5 V</code> em muitos CIs clássicos TTL/CMOS, ou tensões menores como <code>3,3 V</code> em famílias modernas).</li>
+<li><strong><code>GND</code>:</strong> terra (referência de <code>0 V</code>).</li>
+</ul>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_1.png" alt="Pasted image 20261206091134.png"/></p>
+<h4>Exemplos clássicos de CIs de portas lógicas</h4>
+<p>Para ilustrar essa ponte entre teoria e bancada, vale observar alguns chips tradicionais que costumam aparecer em aulas, protoboards e simuladores:</p>
+<table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="padding: 6px 12px;">CI</th>
+      <th style="padding: 6px 12px;">Função</th>
+      <th style="padding: 6px 12px;">Organização interna</th>
+      <th style="padding: 6px 12px;">Observação prática</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 6px 12px;"><strong>7408 / 74HC08</strong></td>
+      <td style="padding: 6px 12px;"><code>AND</code> (2 entradas)</td>
+      <td style="padding: 6px 12px;">4 portas <code>AND</code> independentes</td>
+      <td style="padding: 6px 12px;">Muito usado para combinar sinais de controle</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><strong>7432 / 74HC32</strong></td>
+      <td style="padding: 6px 12px;"><code>OR</code> (2 entradas)</td>
+      <td style="padding: 6px 12px;">4 portas <code>OR</code> independentes</td>
+      <td style="padding: 6px 12px;">Útil para disparar eventos a partir de múltiplas fontes</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><strong>7404 / 74HC04</strong></td>
+      <td style="padding: 6px 12px;"><code>NOT</code> (inversor)</td>
+      <td style="padding: 6px 12px;">6 inversores independentes</td>
+      <td style="padding: 6px 12px;">Base para inversão de sinais e pequenos circuitos de temporização</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><strong>7400 / 74HC00</strong></td>
+      <td style="padding: 6px 12px;"><code>NAND</code> (2 entradas)</td>
+      <td style="padding: 6px 12px;">4 portas <code>NAND</code> independentes</td>
+      <td style="padding: 6px 12px;">Clássico para montar qualquer função lógica usando um único tipo de CI</td>
+    </tr>
+  </tbody>
+</table>
+<h2>Binário</h2>
+<p>Enquanto a álgebra booleana trabalha com valores lógicos (<code>0</code> e <code>1</code>), o <strong>sistema binário</strong> (base 2) usa esses mesmos símbolos para representar <strong>números e quantidades</strong>. Em vez de dez algarismos (<code>0</code> a <code>9</code>) e pesos que são potências de $10$, cada posição em binário vale uma potência de $2$, da direita para a esquerda: 
+$$2^3 \quad 2^2 \quad 2^1 \quad 2^0$$ $$8 \quad\quad 4 \quad\quad 2 \quad\quad 1$$ Por exemplo, o número binário <code>1011</code> vale: $$1 \cdot 2^3 + 0 \cdot 2^2 + 1 \cdot 2^1 + 1 \cdot 2^0 = 8 + 0 + 2 + 1 = 11_{10}$$</p>
+<p>Na construção de um computador, o binário é essencial porque cada bit pode ser armazenado ou transmitido por um componente físico de dois estados (como um transistor conduzindo ou não conduzindo, ou um capacitor carregado ou descarregado). Agrupando vários bits em palavras de tamanho fixo, como <strong>8 bits</strong> (1 byte), <strong>16 bits</strong>, <strong>32 bits</strong> ou <strong>64 bits</strong>, passamos a representar números maiores, endereços de memória e instruções.</p>
+<h2>Complemento de dois</h2>
+<p>Um número binário puro representa apenas valores não negativos (<code>0, 1, 2, 3, ...</code>). Para um computador fazer subtrações e trabalhar com números positivos e negativos de forma simples no hardware, usamos o <strong>complemento de dois</strong>, o padrão mais comum para inteiros com sinal. Em uma largura fixa de $n$ bits, a ideia central do complemento de dois é: 
+1. <strong>Inverter todos os bits</strong> do número (trocar <code>0</code> por <code>1</code> e <code>1</code> por <code>0</code>, o chamado complemento de um). 
+2. <strong>Somar <code>1</code></strong> ao resultado (descartando eventual <em>carry</em> que ultrapasse os $n$ bits). </p>
+<h3>Exemplo prático com 4 bits</h3>
+<p>Com <strong>4 bits</strong>, podemos representar <strong>16 valores distintos</strong>, indo de $-2^{3} = -8$ até $2^{3} - 1 = +7$. Veja como converter $+5$ (<code>0101</code>) para $-5$: 
+1. Representação de $+5$ em 4 bits: <code>0101</code> 
+2. Inverter os bits: <code>1010</code> 3. Somar <code>1</code>: <code>1010 + 1 = 1011</code> </p>
+<p>Portanto, em complemento de dois de 4 bits, <code>1011</code> representa <strong>$-5$</strong> (e não $+11$, como no binário sem sinal). </p>
+<table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="padding: 6px 12px;">Binário (4 bits)</th>
+      <th style="padding: 6px 12px;">Valor sem sinal</th>
+      <th style="padding: 6px 12px;">Complemento de dois</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0000</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0001</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>+1</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0101</code></td>
+      <td style="padding: 6px 12px;"><code>5</code></td>
+      <td style="padding: 6px 12px;"><code>+5</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0111</code></td>
+      <td style="padding: 6px 12px;"><code>7</code></td>
+      <td style="padding: 6px 12px;"><code>+7</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1000</code></td>
+      <td style="padding: 6px 12px;"><code>8</code></td>
+      <td style="padding: 6px 12px;"><code>-8</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1011</code></td>
+      <td style="padding: 6px 12px;"><code>11</code></td>
+      <td style="padding: 6px 12px;"><code>-5</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1111</code></td>
+      <td style="padding: 6px 12px;"><code>15</code></td>
+      <td style="padding: 6px 12px;"><code>-1</code></td>
+    </tr>
+  </tbody>
+</table>
+<h3>Por que o complemento de dois facilita o hardware?</h3>
+<ul>
+<li><strong>Apenas um zero:</strong> Diferente de outras representações com sinal, existe apenas um <code>0</code> (<code>0000</code>), evitando casos ambíguos de <code>+0</code> e <code>-0</code>. </li>
+<li><strong>Mesmo somador para soma e subtração:</strong> Subtrair $A - B$ equivale a somar $A + (-B)$. Assim, o circuito somador não precisa de um hardware separado só para subtrair: basta negar $B$ (em complemento de dois) e somar com $A$.</li>
+<li><strong>Detecção de <em>overflow</em>:</strong> Quando o resultado de uma soma sai da faixa suportada pelos $n$ bits (por exemplo, somar dois positivos e obter um resultado negativo, ou somar dois negativos e obter um positivo), ocorre <strong>overflow</strong>, um sinal importante para o processador indicar que o resultado não cabe naquela largura de bits.</li>
+</ul>
+<h1>Porta universal NAND e Digital Logic Sim</h1>
+<p>Para construir nosso computador de forma limpa, progressiva e sem depender de dezenas de componentes prontos logo no início, vamos usar o <strong>Digital Logic Sim</strong>, criado por Sebastian Lague, como nosso laboratório visual.</p>
+<h2>O que é o Digital Logic Sim</h2>
+<p>O <strong>Digital Logic Sim</strong> é um simulador minimalista de circuitos lógicos digitais disponível para Windows, macOS e Linux (você pode baixá-lo em <code>https://sebastian.itch.io/digital-logic-sim?download</code>). A proposta dele é partir de uma base extremamente simples e permitir que você crie seus próprios <em>chips</em> personalizados em camadas de complexidade crescente, reutilizando o que construiu antes para montar estruturas cada vez maiores.</p>
+<p>Na versão atual do simulador, você começa literalmente com apenas um componente primitivo: a porta <strong>NAND</strong>. A partir dela, inversores, portas lógicas maiores, somadores, registradores e, eventualmente, um computador, será construído por nós mesmos.</p>
+<h2>Por que a porta NAND é universal?</h2>
+<p>Dizemos que a porta <strong>NAND</strong> é uma <strong>porta lógica universal</strong> (ou <em>funcionalmente completa</em>) porque <strong>qualquer função booleana pode ser implementada usando apenas portas NAND</strong>.</p>
+<p>A expressão booleana da <code>NAND</code> de duas entradas $A$ e $B$ combina uma operação <code>AND</code> seguida de uma negação (<code>NOT</code>):</p>
+<p>$$Y = \overline{A \cdot B}$$</p>
+<p>Na próxima seção dedicada à construção das portas básicas, veremos exatamente como combinar portas <code>NAND</code> para obter <strong>NOT</strong>, <strong>AND</strong>, <strong>OR</strong> e demais portas fundamentais.</p>
+<h1>Construindo todas as portas Básicas usando NAND</h1>
+<h2>NOT</h2>
+<p><strong>Nome do chip</strong>: NOT
+<strong>Entradas</strong>: in
+<strong>Saídas</strong>: out
+<strong>Função</strong>: Se in=0 então out=1, para todos os outros casos, out=0.</p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_2.png" alt="NAND_TO_NOT.png"/></p>
+<p>A porta <strong>NOT</strong> (ou inversor) é o primeiro chip que vamos construir a partir da <strong>NAND</strong>. Como a <code>NAND</code> tem duas entradas, mas o inversor precisa de apenas uma (<code>in</code>), basta <strong>ligar as duas entradas da porta <code>NAND</code> ao mesmo sinal <code>in</code></strong>. Pela álgebra booleana, isso corresponde a: $$\text{out} = \overline{\text{in} \cdot \text{in}} = \overline{\text{in}}$$ * Quando <code>in = 0</code>: <code>NAND(0, 0)</code> resulta em <code>1</code>, invertendo o sinal. 
+* Quando <code>in = 1</code>: <code>NAND(1, 1)</code> resulta em <code>0</code>, também invertendo o sinal. </p>
+<p>Com esse pequeno chip pronto e salvo no <strong>Digital Logic Sim</strong>, já temos a operação de negação disponível como bloco reutilizável para construir as próximas portas.</p>
+<h2>AND</h2>
+<p><strong>Nome do chip</strong>: AND 
+<strong>Entradas</strong>: a, b 
+<strong>Saídas</strong>: out 
+<strong>Função</strong>: Se a=b=1 então out=1, caso contrário, out=0.</p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_3.png" alt="nand_to_and.png"/></p>
+<p>A porta <strong>AND</strong> é construída encadeando duas portas <strong>NAND</strong> (ou uma <code>NAND</code> seguida de um inversor <code>NOT</code>, já que o <code>NOT</code> é apenas uma <code>NAND</code> com entradas unidas). A primeira <code>NAND</code> calcula o produto negado de <code>a</code> e <code>b</code>, e a segunda inverte esse resultado de volta para a forma normal.</p>
+<p>Pela álgebra booleana e pelas leis de De Morgan, temos:</p>
+<p>$$\text{out} = \overline{\overline{a \cdot b}} = a \cdot b$$</p>
+<ul>
+<li>Quando <code>a = 1</code> e <code>b = 1</code>: a primeira <code>NAND</code> emite <code>0</code>, e a segunda <code>NAND</code> inverte para <code>1</code>.</li>
+<li>Em qualquer outra combinação (<code>00</code>, <code>01</code> ou <code>10</code>): a primeira <code>NAND</code> emite <code>1</code>, e a segunda inverte para <code>0</code>.</li>
+</ul>
+<p>Com o <code>AND</code> salvo no <strong>Digital Logic Sim</strong>, já temos duas das operações mais clássicas da lógica digital prontas para reutilizar em blocos maiores.</p>
+<h2>OR</h2>
+<p><strong>Nome do chip</strong>: OR 
+<strong>Entradas</strong>: a, b 
+<strong>Saídas</strong>: out 
+<strong>Função</strong>: Se a=b=0 então out=0, caso contrário, out=1.</p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_4.png" alt="nand_to_or.png"/></p>
+<p>Para montar a porta <strong>OR</strong> usando apenas portas <strong>NAND</strong>, aplicamos a lógica por trás do <strong>teorema de De Morgan</strong>: negamos cada entrada separadamente (usando duas <code>NAND</code>s configuradas como inversores) e combinamos os resultados em uma terceira <code>NAND</code>.</p>
+<p>Na álgebra booleana:</p>
+<p>$$\text{out} = \overline{\overline{a} \cdot \overline{b}} = \overline{\overline{a}} + \overline{\overline{b}} = a + b$$</p>
+<ul>
+<li>Quando <code>a = 0</code> e <code>b = 0</code>: as entradas negadas viram <code>1</code> e <code>1</code>, fazendo a <code>NAND</code> final retornar <code>0</code>.</li>
+<li>Quando <code>a = 1</code> ou <code>b = 1</code> (ou ambos): pelo menos uma entrada negada vira <code>0</code>, forçando a saída da <code>NAND</code> final a ser <code>1</code>.</li>
+</ul>
+<h2>XOR</h2>
+<p><strong>Nome do chip</strong>: XOR 
+<strong>Entradas</strong>: a, b 
+<strong>Saídas</strong>: out 
+<strong>Função</strong>: Se a≠b então out=1, caso contrário, out=0.</p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_5.png" alt="nand_to_xor.png"/></p>
+<p>Em vez de montar o <strong>XOR</strong> diretamente com várias portas <code>NAND</code> soltas, podemos reaproveitar os chips que acabamos de construir: uma porta <strong>OR</strong>, uma <strong>NAND</strong> e uma <strong>AND</strong>. </p>
+<p>A ideia é bem intuitiva: queremos que a saída seja <code>1</code> quando <strong>pelo menos uma</strong> entrada for <code>1</code> (<code>OR</code>), <strong>mas não ambas ao mesmo tempo</strong> (<code>NAND</code>). </p>
+<p>Combinando essas portas temos que:
+* <strong>Quando <code>a = 0</code> e <code>b = 0</code>:</strong> a porta <code>OR</code> resulta em <code>0</code> e a <code>NAND</code> em <code>1</code>. Como <code>0 AND 1 = 0</code>, a saída é <code>0</code>. 
+* <strong>Quando <code>a ≠ b</code> (<code>01</code> ou <code>10</code>):</strong> a porta <code>OR</code> resulta em <code>1</code> e a <code>NAND</code> também resulta em <code>1</code>. Como <code>1 AND 1 = 1</code>, a saída é <code>1</code>. 
+* <strong>Quando <code>a = 1</code> e <code>b = 1</code>:</strong> a porta <code>OR</code> resulta em <code>1</code>, mas a <code>NAND</code> bloqueia o sinal resultando em <code>0</code>. Como <code>1 AND 0 = 0</code>, a saída é <code>0</code>. </p>
+<p>O <code>XOR</code> é uma porta lógica importante porque aparece com frequência em circuitos aritméticos, como somadores binários e comparadores de igualdade, que vamos construir mais adiante.</p>
+<h1>Multiplexadores</h1>
+<p><strong>Nome do chip</strong>: MUX 
+<strong>Entradas</strong>: a, b, selector
+<strong>Saídas</strong>: out 
+<strong>Função</strong>: Se selector=0 então out=a caso contrario out=b</p>
+<table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="padding: 6px 12px;">selector</th>
+      <th style="padding: 6px 12px;">a</th>
+      <th style="padding: 6px 12px;">b</th>
+      <th style="padding: 6px 12px;">out</th>
+      <th style="padding: 6px 12px;">Comportamento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><em>x</em></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;">Seleciona <code>a</code> (<code>out = a</code>)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><em>x</em></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;">Seleciona <code>a</code> (<code>out = a</code>)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><em>x</em></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;">Seleciona <code>b</code> (<code>out = b</code>)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><em>x</em></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;">Seleciona <code>b</code> (<code>out = b</code>)</td>
+    </tr>
+  </tbody>
+</table>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_6.png" alt="multiplexador.png"/></p>
+<p>Um <strong>multiplexador</strong> (ou <strong>MUX</strong>, também chamado de <em>seletor de dados</em>) funciona como uma chave controlada pelo sinal <code>selector</code>. Em vez de combinar <code>a</code> e <code>b</code> com uma operação como <code>AND</code> ou <code>XOR</code>, ele <strong>escolhe qual das duas entradas passa para a saída</strong> <code>out</code>. </p>
+<ul>
+<li><strong>Quando <code>selector = 0</code>:</strong> a saída <code>out</code> recebe diretamente o valor de <code>a</code>, e o que estiver em <code>b</code> não interfere no resultado. </li>
+<li><strong>Quando <code>selector = 1</code>:</strong> a saída <code>out</code> recebe diretamente o valor de <code>b</code>, e o que estiver em <code>a</code> não interfere no resultado. </li>
+</ul>
+<p>Na construção de um computador, o <strong>MUX</strong> é um bloco fundamental para direcionar dados entre diferentes caminhos, escolher de onde vem um valor de entrada ou selecionar qual resultado ou constante segue adiante nas próximas etapas.</p>
+<h1>Somando usando portas lógicas</h1>
+<p>Os componentes principais para podermos somar números usando portas lógicas são o half adder e o full adder, vamos implementar os chips e ver como eles funcionam.</p>
+<h2>HALF-ADDER</h2>
+<p><strong>Nome do chip</strong>: HALF-ADDER 
+<strong>Entradas</strong>: a, b 
+<strong>Saidas</strong>: sum, carry 
+<strong>Função</strong>: sum = LSB de a + b; carry = MSB de a + b.</p>
+<table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="padding: 6px 12px;">a</th>
+      <th style="padding: 6px 12px;">b</th>
+      <th style="padding: 6px 12px;">sum</th>
+      <th style="padding: 6px 12px;">carry</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+    </tr>
+  </tbody>
+</table>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_7.png" alt="half_adder.png"/></p>
+<h3>O que são LSB e MSB?</h3>
+<p>Quando somamos dois bits (<code>a</code> e <code>b</code>), o resultado máximo possível é <code>1 + 1 = 2</code>, que em binário de 2 bits é escrito como <code>10</code>.  Para separar esses dois bits em saídas distintas, usamos os termos <strong>LSB</strong> e <strong>MSB</strong>:</p>
+<ul>
+<li><strong>LSB (<em>Least Significant Bit</em>, ou, bit menos significativo):</strong> é o bit da posição de <strong>menor peso</strong> (na escrita binária padrão da esquerda para a direita, fica mais à direita e vale $2^0 = 1$). Na soma de dois bits, ele representa a unidade simples do resultado (<code>sum</code>): em <code>1 + 1 = 10</code>, o <code>sum</code> é <code>0</code>.</li>
+<li><strong>MSB (<em>Most Significant Bit</em>, ou, bit mais significativo):</strong> é o bit da posição de <strong>maior peso</strong> dentro do conjunto considerado (na escrita binária padrão da esquerda para a direita, fica mais à esquerda). Na soma de dois bits, ele representa o "vai-um" (<code>carry</code>, de peso $2^1 = 2$): em <code>1 + 1 = 10</code>, o <code>carry</code> é <code>1</code>.</li>
+</ul>
+<p>Em outras palavras, o <code>HALF-ADDER</code> divide a soma de <code>a</code> e <code>b</code> em duas partes: a parcela de menor peso vai para <code>sum</code> (calculada com <code>XOR</code>) e a parcela de maior peso/"vai-um" vai para <code>carry</code> (calculada com <code>AND</code>).</p>
+<p>Perceba que o nome desse chip descreve um problema que ele possui, ele faz corretamente a soma de dois bits, porem, esse chip não tem a possibilidade de se encadeado para fazer a soma de números com mais de 1 bit, pois ele não considera o carry de uma conta anterior.</p>
+<p>Veja o que acontece ao tentarmos somar dois números de 2 bits, como $11_2 + 01_2$ ($3 + 1 = 4$): $$ \begin{array}{r@{}c@{}c} &amp; {\scriptstyle 1} &amp; \ &amp; 1 &amp; 1 \ + &amp; 0 &amp; 1 \ \hline &amp; ? &amp; 0 \end{array} $$
+* <strong>Na coluna da direita (LSB):</strong> somamos $1 + 1$. O <code>HALF-ADDER</code> calcula <code>sum = 0</code> e <code>carry = 1</code>. Até aqui, tudo certo. 
+* <strong>Na coluna da esquerda (MSB):</strong> precisamos somar os dois bits dessa coluna ($1 + 0$) <strong>mais</strong> o <code>carry = 1</code> que veio da coluna anterior, ou seja, precisamos somar <strong>três bits</strong> ($1 + 0 + 1$), mas o <code>HALF-ADDER</code> só possui <strong>duas entradas</strong> (<code>a</code> e <code>b</code>), não tendo onde receber esse <em>carry</em>.</p>
+<p>Por isso precisamos de outro chip com um funcionamento parecido chamado de full adder.</p>
+<h2>FULL-ADDER</h2>
+<p><strong>Nome do chip</strong>: FULL-ADDER 
+<strong>Entradas</strong>: a, b, carry_in
+<strong>Saidas</strong>: sum, carry_out 
+<strong>Função</strong>: sum = LSB de a + b + carry_in; carry_out = MSB de a + b + c.</p>
+<table style="margin-left: auto; margin-right: auto; text-align: center; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="padding: 6px 12px;">a</th>
+      <th style="padding: 6px 12px;">b</th>
+      <th style="padding: 6px 12px;">carry_in</th>
+      <th style="padding: 6px 12px;">sum</th>
+      <th style="padding: 6px 12px;">carry_out</th>
+      <th style="padding: 6px 12px;">Soma em binário</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>00</code> (0)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>01</code> (1)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>01</code> (1)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>10</code> (2)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>01</code> (1)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>10</code> (2)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>0</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>10</code> (2)</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>1</code></td>
+      <td style="padding: 6px 12px;"><code>11</code> (3)</td>
+    </tr>
+  </tbody>
+</table>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_8.png" alt="full_adder.png"/></p>
+<p>Perceba que, diferente do half adder, o full adder considera um possível carry anterior a ele, dessa forma podemos encadear esse chip para fazer a soma de números representados por quantos bits quisermos! Por isso ele se chama full adder.</p>
+<p>Na implementação mostrada na imagem, o circuito é montado encadeando <strong>dois half-adders</strong> combinados com uma porta <strong>OR</strong> para gerar o <code>carry_out</code> final:</p>
+<ol>
+<li><strong>Primeiro <code>HALF-ADDER</code>:</strong> soma <code>a</code> e <code>b</code>, produzindo uma soma parcial e um <em>carry</em> intermediário.</li>
+<li><strong>Segundo <code>HALF-ADDER</code>:</strong> soma o resultado parcial anterior com a entrada <code>c</code> (o <em>carry</em> vindo de trás), gerando a saída final <code>sum</code> e um segundo <em>carry</em> intermediário.</li>
+<li><strong>Porta <code>OR</code>:</strong> combina os dois <em>carries</em> gerados pelos half-adders, basta que um deles seja <code>1</code> para que o <code>carry</code> de saída do <code>FULL-ADDER</code> seja <code>1</code> (nunca ocorrem ambos em <code>1</code> ao mesmo tempo).</li>
+</ol>
+<p>Com o <code>FULL-ADDER</code> pronto, basta ligar o <code>carry_out</code> de saída de um chip na entrada <code>carry_in</code> do próximo para somar números de 4, 8, 16 ou quantos bits forem necessários.</p>
+<h1>Somando dois binários de 8 bits</h1>
+<p>Nosso objetivo agora é construir o seguinte chip:</p>
+<p><strong>Nome do chip</strong>: 8BIT-ADDER
+<strong>Entradas</strong>: a[8], b[8]
+<strong>Saidas</strong>: out[8]
+<strong>Função</strong>: out=a+b</p>
+<h2>O que é um barramento?</h2>
+<p>Um <strong>barramento</strong> (<em>bus</em>) é um conjunto de linhas ou fios compartilhados que transportam dados, endereços ou sinais de controle juntos entre componentes de um circuito ou computador.</p>
+<p>No Digital Logic Sim o barramento é representado por essas linhas mais grossas. Podemos usar entradas e saídas especiais para trabalhar com eles. Além disso, o simulador nos prove algumas peças para separar os barramentos em linhas individuais, oque vamos precisar para fazer nosso somador.</p>
+<p>Em vez de puxar 8 fios soltos e confusos pela tela para cada número, um <strong>barramento</strong> (<em>bus</em>) agrupa vários sinais (neste caso, 8 bits) em um único feixe organizado. Isso deixa o diagrama muito mais limpo e facilita mover conjuntos inteiros de bits entre chips, mantendo a ordem de cada posição (<code>bit 0</code> até <code>bit 7</code>).</p>
+<h2>Construíndo o 8BIT-ADDER</h2>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_9.png" alt="full_2_8bit_numbers_sum_circuit_using_full_adders.png"/></p>
+<p>Para montar o somador de 8 bits, dividimos os barramentos <code>a[8]</code> e <code>b[8]</code> em fios individuais e ligamos <strong>8 full-adders em série</strong>, um para cada posição de bit, da baixo para a cima (do LSB ao MSB):</p>
+<ul>
+<li><strong>Bit 0 (LSB):</strong> recebe <code>a[0]</code> (no DLS é o OUT-A do barramento inferior), <code>b[0]</code>(no DLS é o OUT-A do barramento superior) e <code>carry = 0</code> (pois não há <em>carry</em> anterior), gerando <code>out[0]</code>(no DLS é o SUM do FULL_ADDER mais a baixo) e o <em>carry</em> (no DLS é o CARRY_OUT do FULL_ADDER mais a baixo) que alimenta o próximo estágio.</li>
+<li><strong>Bits 1 a 6:</strong> cada <code>FULL-ADDER</code> recebe os bits correspondentes <code>a[i]</code> e <code>b[i]</code> mais o <code>carry</code> vindo do estágio anterior, produzindo <code>out[i]</code> e passando seu <code>carry</code> adiante.</li>
+<li><strong>Bit 7 (MSB):</strong> soma os bits mais significativos <code>a[7]</code> e <code>b[7]</code> com o <em>carry</em> anterior, gerando <code>out[7]</code> e o <em>carry</em> final da operação.</li>
+</ul>
+<p>Por fim, os 8 bits de saída (<code>out[0]</code> a <code>out[7]</code>) são reunidos novamente em um barramento <code>out[8]</code>. Esse arranjo também é conhecido como <em>ripple-carry adder</em>, porque o <em>carry</em> "propaga" de um estágio para o próximo ao longo da cadeia.</p>
+<h2>Overflow - A nossa primeira flag</h2>
+<p>Aqui não estamos tratando ainda <em>overflow</em> para complemento de dois: vamos começar apenas somando binários sem sinal, ou seja, o <strong>overflow</strong> é simplesmente o <code>carry</code> de saída do último <code>FULL-ADDER</code> (o estágio do bit 7).</p>
+<p>Em uma soma de 8 bits sem sinal, o maior valor representável em <code>out[8]</code> é <code>11111111</code> ($255_{10}$). Se a soma ultrapassar $255$, o resultado exige um 9º bit que não cabe em <code>out[8]</code>:</p>
+<ul>
+<li><strong>Quando o <code>carry</code> final é <code>0</code>:</strong> a soma coube inteiramente nos 8 bits (<code>0</code> a <code>255</code>), e a <em>flag</em> de <em>overflow</em> fica desligada (<code>0</code>).</li>
+<li><strong>Quando o <code>carry</code> final é <code>1</code>:</strong> ocorreu estouro da capacidade de 8 bits (por exemplo, $200 + 100 = 300$, que estoura $255$), e a <em>flag</em> de <em>overflow</em> acende (<code>1</code>) sinalizando que o resultado em <code>out[8]</code> está truncado.</li>
+</ul>
+<p>Vamos ver na prática:
+<img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_10.png" alt="Pasted image 20261206095945.png"/></p>
+<p>Ter uma <em>flag</em> dedicada para esse sinal é o primeiro passo para o processador conseguir "enxergar" condições especiais da operação em vez de apenas entregar o resultado bruto.</p>
+<h1>Subtraindo dois binários de 8 bits</h1>
+<h2>Voltando ao complemento de dois</h2>
+<p>Agora que já sabemos somar dois números de 8 bits, podemos reaproveitar o mesmo circuito somador para fazer subtrações. Como vimos anteriormente, subtrair $B$ de $A$ ($A - B$) é equivalente a somar $A$ com o oposto de $B$ em complemento de dois: $$A - B = A + (-B)$$No <strong>Digital Logic Sim</strong>, os próprios pinos de entrada podem ser marcados como <strong>signed</strong>, o que ajuda a acompanhar valores positivos e negativos na simulação. </p>
+<h2>Como a subtração entra na ALU</h2>
+<p>Em vez de criar um circuito subtrator separado, vamos deixar esse trabalho para a <strong>ALU</strong> (<em>Arithmetic Logic Unit</em>) mais adiante. Lá teremos <em>flags</em> de controle para <strong>inverter entradas e/ou saída</strong>, permitindo negar um operando, ajustar o sinal do resultado e realizar operações de subtração usando o mesmo núcleo somador que já construímos.</p>
+<h2>Como detectar Overflow com complemento de dois</h2>
+<p>Quando trabalhamos com números com sinal em complemento de dois, olhar apenas para o <code>carry</code> final (<code>CARRY_OUT</code>) <strong>não</strong> serve mais para indicar <em>overflow</em>, por exemplo, somar <code>-1</code> (<code>11111111</code>) com <code>+1</code> (<code>00000001</code>) gera um <code>carry</code> final igual a <code>1</code>, mas o resultado é <code>0</code> (<code>00000000</code>), que está perfeitamente dentro da faixa de 8 bits.</p>
+<p>O <em>overflow</em> real acontece apenas quando o resultado ultrapassa os limites de $-128$ a $+127$:</p>
+<ul>
+<li><strong>Dois números positivos</strong> somados geram um <strong>resultado negativo</strong> (o bit de sinal virou <code>1</code> indevidamente).</li>
+<li><strong>Dois números negativos</strong> somados geram um <strong>resultado positivo</strong> (o bit de sinal virou <code>0</code> indevidamente).</li>
+</ul>
+<p>No circuito, detectamos isso comparando o <em>carry</em> que <strong>entra</strong> no último <code>FULL-ADDER</code> (bit 8, o MSB) com o <em>carry</em> que <strong>sai</strong> dele, usando uma simples porta <strong>XOR</strong>:
+$$\text{Overflow} = C_{\text{in(MSB)}} \oplus C_{\text{out(MSB)}}$$
+<img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_11.png" alt="Overflow_detection_8bit_sum_twos_complement.png"/></p>
+<ul>
+<li><strong>Se $C_{\text{in(MSB)}} = C_{\text{out(MSB)}}$:</strong> a porta <code>XOR</code> retorna <code>0</code>, o sinal permaneceu consistente e o resultado cabe nos 8 bits com sinal.</li>
+<li><strong>Se $C_{\text{in(MSB)}} \neq C_{\text{out(MSB)}}$:</strong> a porta <code>XOR</code> retorna <code>1</code>, houve estouro de faixa e o sinal do resultado foi corrompido.</li>
+</ul>
+<h1>ALU - Arithmetic Logic Unit</h1>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_12.png" alt="Diagrama sem nome.drawio 1.png"/></p>
+<p><strong>Nome do chip</strong>: ALU
+<strong>Entradas</strong>: x[8], y[8], zx, nx, zy, ny, f, no
+<strong>Saídas</strong>: out[8], zr, ng
+<strong>Função</strong>:
+- <code>zx</code>: se <code>1</code>, zera a entrada <code>x</code> (<code>x = 0</code>)
+- <code>nx</code>: se <code>1</code>, nega bit a bit a entrada <code>x</code> (<code>x = !x</code>)
+- <code>zy</code>: se <code>1</code>, zera a entrada <code>y</code> (<code>y = 0</code>)
+- <code>ny</code>: se <code>1</code>, nega bit a bit a entrada <code>y</code> (<code>y = !y</code>)
+- <code>f</code>: se <code>1</code>, calcula <code>out = x + y</code> (soma em complemento de dois); se <code>0</code>, calcula <code>out = x &amp; y</code> (<code>AND</code> bit a bit)
+- <code>no</code>: se <code>1</code>, nega bit a bit a saída <code>out</code> (<code>out = !out</code>)
+- <code>zr</code>: <code>1</code> se <code>out = 0</code>, caso contrário <code>0</code>
+- <code>ng</code>: <code>1</code> se <code>out &lt; 0</code>, caso contrário <code>0</code></p>
+<p>Para construir a ALU já temos boa parte dos chips necessários, porem, algumas funcionalidades da ALU não foram implementadas, vamos implementar alguns chips que vão nos ajudar antes de construir a ALU.</p>
+<p>Vamos construir alguns outros chips que vão nos ajudar a construir nossa ALU:</p>
+<h2>Inversor</h2>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_13.png" alt="Pasted image 20261205162259.png"/></p>
+<p>Esse circuito inverte bit a bit as entradas de um barramento caso o sinal de controle <code>INVERTER</code> seja verdadeiro (<code>1</code>); quando <code>INVERTER = 0</code>, os bits passam sem alteração. Usaremos esse comportamento nas <em>flags</em> <code>nx</code>, <code>ny</code> e <code>no</code> da ALU.</p>
+<h2>Operador AND com 8 bits</h2>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_14.png" alt="Pasted image 20261205161715.png"/></p>
+<p>Combina dois barramentos de 8 bits aplicando uma porta <code>AND</code> linha por linha (bit a bit), gerando uma saída de 8 bits. É o bloco lógico que alimenta a ALU quando a <em>flag</em> <code>f</code> seleciona a operação <code>AND</code>.</p>
+<h2>Multiplexador de 8bits</h2>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_15.png" alt="Pasted image 20261205170258.png"/></p>
+<p>Recebe dois barramentos de 8 bits (<code>A</code> e <code>B</code>) e um pino <code>SELETOR</code>. Quando <code>SELETOR = 0</code>, a saída de 8 bits recebe <code>A</code>; quando <code>SELETOR = 1</code>, recebe <code>B</code>. Na ALU, isso ajuda a escolher entre valor original e valor zerado/negado, ou entre o resultado aritmético e o lógico.</p>
+<h2>Checar se todos os bits de um bus de 8bits são 0</h2>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_16.png" alt="Pasted image 20261205170735.png"/></p>
+<p>Esse chip nos ajuda a gerar a <em>flag</em> <code>zr</code>. Ele nega cada linha do barramento de 8 bits (cada bit vira <code>1</code> apenas se antes era <code>0</code>) e combina todos os resultados em uma cadeia de portas <code>AND</code>: a saída final só será <code>1</code> se <strong>todos</strong> os 8 bits originais forem <code>0</code>.</p>
+<h1>ALU completa</h1>
+<p>Agora podemos juntar todos os componentes que fizemos anteriormente para criar nossa ALU. </p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_17.png" alt="Pasted image 20261205171212.png"/></p>
+<p>Perceba que a montagem da ALU segue justamente as funcionalidades descritas no começo dessa seção:
+- <code>zx</code>: se <code>1</code>, zera a entrada <code>x</code> (<code>x = 0</code>)
+- <code>nx</code>: se <code>1</code>, nega bit a bit a entrada <code>x</code> (<code>x = !x</code>)
+- <code>zy</code>: se <code>1</code>, zera a entrada <code>y</code> (<code>y = 0</code>)
+- <code>ny</code>: se <code>1</code>, nega bit a bit a entrada <code>y</code> (<code>y = !y</code>)
+- <code>f</code>: se <code>1</code>, calcula <code>out = x + y</code> (soma em complemento de dois); se <code>0</code>, calcula <code>out = x &amp; y</code> (<code>AND</code> bit a bit)
+- <code>no</code>: se <code>1</code>, nega bit a bit a saída <code>out</code> (<code>out = !out</code>)
+- <code>zr</code>: <code>1</code> se <code>out = 0</code>, caso contrário <code>0</code>
+- <code>ng</code>: <code>1</code> se <code>out &lt; 0</code>, caso contrário <code>0</code></p>
+<p>Para fazer as entras zeradas (flags <code>zy</code> e <code>zx</code>) usamos uma entrada que chamamos de KEEP_ZERO, essa entrada não deve ser alterada e deve permanecer como 0.</p>
+<h2>Testando nossa ALU</h2>
+<p>Vamos verificar o comportamento da nossa ALU com alguns casos simples. Primeiro vamos fazer uma soma de dois números positivos, para isso, vamos voltar as especificações inicias da nossa ALU.</p>
+<h3>Testando a soma</h3>
+<p>Para fazer uma soma temos que a flag F precisa ser igual a $1_2$, depois podemos inserir números em binário nas entradas e conferir sua soma na saída, vamos estar $2_{10} + 2_{10}$:
+<img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_18.png" alt="Pasted image 20261205171212.png"/></p>
+<p>Perceba que o funcionamento está certo, com o binário igual a $00000010_2$ (ou $2_{10}$ em decimal) em ambas as entradas temos uma saída $00000100_2$ (ou $4_{10}$ em decimal), ou seja, o funcionamento está correto!</p>
+<h3>Testando a subtração (resultado positivo)</h3>
+<p>Vamos testar agora com uma subtração, resultando em um número positivo, vamos fazer $2_{10}-1_{10}$:</p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_19.png" alt="Pasted image 20261205171831.png"/></p>
+<p>Novamente temos o resultado correto, temos $1_{10}$ na saída.</p>
+<h3>Testando a subtração (resultado igual a 0)</h3>
+<p>Vamos testar agora com uma subtração, resultando em zero, vamos fazer $2_{10}-2_{10}$:</p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_20.png" alt="Pasted image 20261205172147.png"/></p>
+<p>Novamente, temos o resultado esperado, zero, porem, aqui temos algo importante para notar, perceba que a flag <code>zr</code> agora está ligada (ou seja, é igual a $1_2$), isso significa que o resultado da saída é igual a $0_2$!</p>
+<h3>Testando com valores negativos</h3>
+<p>Vamos agora testar com valores abaixo de $0_{10}$ para o resultado, vamos fazer $-2_{10}-2_{10}$:</p>
+<p><img src="https://kallel181.github.io/Blog/static/images/criando_uma_alu_do_zero_21.png" alt="Pasted image 20261205172350.png"/></p>
+<p>Perceba que o resultado está correto, $-4_{10}$, mas, além disso, temos a flag <code>ng</code> ligada (igual a $1_2$), o que significa que o resultado da nossa conta é negativo.</p>
+<h2>"Problemas" da ALU</h2>
+<p>Essa implementação atual da ALU possui alguns "problemas". Não são necessariamente problemas, mas são pontos a serem observados, perceba que, <strong>se desativarmos a flag F, temos que o operador AND entrara em ação, nesse caso faria sentido continuar checando as flags ZR e NG?</strong></p>
+<p>Essa é uma consideração valida, e pode ser um problema mais a frente dependendo de como outras partes da nossa arquitetura interage com a ALU! </p>
+      </article>
+    </main>
+
+  </div>
+
+  <script src="https://kallel181.github.io/Blog/static/js/hljs/highlight.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>
